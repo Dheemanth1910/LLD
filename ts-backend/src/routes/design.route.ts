@@ -19,7 +19,8 @@ import {
   ConsoleLogger,
   FileLogger,
 } from "../chain-of-responsibilty-pattern/loggers";
-import { ReportProxy } from "../proxy pattern/report";
+import { ReportProxy } from "../proxy-pattern/report";
+import { ConsoleLoggerForNull, LoggingService } from "../null-object-pattern/logger";
 
 const router = Router();
 
@@ -91,5 +92,11 @@ router.get("/proxy" , (req : Request , res : Response) =>{
 
 })
 
+
+router.get("/null-object" , ( req :Request , res : Response ) => {
+  new LoggingService(new ConsoleLoggerForNull()).placeOrder("A1");  // prints one line
+  new LoggingService().placeOrder("A2"); // prints nothing, doesn't crash
+  res.send("Check the Back end Logs !");
+} )
 
 export default router;
