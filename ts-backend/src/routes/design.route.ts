@@ -21,6 +21,7 @@ import {
 } from "../chain-of-responsibilty-pattern/loggers";
 import { ReportProxy } from "../proxy-pattern/report";
 import { ConsoleLoggerForNull, LoggingService } from "../null-object-pattern/logger";
+import { Order } from "../state-pattern/order";
 
 const router = Router();
 
@@ -99,4 +100,23 @@ router.get("/null-object" , ( req :Request , res : Response ) => {
   res.send("Check the Back end Logs !");
 } )
 
+
+router.get("/state" , ( req :Request , res : Response ) => { 
+  const order = new Order();
+  order.pay();
+  order.cancel();
+  order.ship();
+
+
+  const order2 = new Order();
+  order2.cancel();
+
+  const order3 = new Order();
+  order3.pay();
+  order3.ship();
+  order3.cancel();
+
+  res.send("Check the Back end Logs !");
+
+} )
 export default router;
