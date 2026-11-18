@@ -23,6 +23,7 @@ import { ReportProxy } from "../proxy-pattern/report";
 import { ConsoleLoggerForNull, LoggingService } from "../null-object-pattern/logger";
 import { Order } from "../state-pattern/order";
 import { Folder , File } from "../composite-pattern/file-system";
+import { CheckoutService, PayPalAdapter, StripeAdapter } from "../adapter-pattern/checkout-service";
 
 const router = Router();
 
@@ -134,5 +135,16 @@ router.get("/composite" , ( req : Request , res : Response) => {
   root.print("")
   res.send(" Check the back end Logs !");
 })
+
+router.get("/adapter" , (req : Request , res : Response) => {
+  const stripeAdapter = new StripeAdapter();
+  const paypalAdapter = new PayPalAdapter();
+  const checkoutService = new CheckoutService(stripeAdapter);
+  checkoutService.checkout(499.99);
+  checkoutService.setProcess(paypalAdapter);
+  checkoutService.checkout(499.99);
+  res.send(" Check the back end Logs !");
+})
+
 
 export default router;
