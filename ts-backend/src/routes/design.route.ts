@@ -20,10 +20,18 @@ import {
   FileLogger,
 } from "../chain-of-responsibilty-pattern/loggers";
 import { ReportProxy } from "../proxy-pattern/report";
-import { ConsoleLoggerForNull, LoggingService } from "../null-object-pattern/logger";
+import {
+  ConsoleLoggerForNull,
+  LoggingService,
+} from "../null-object-pattern/logger";
 import { Order } from "../state-pattern/order";
-import { Folder , File } from "../composite-pattern/file-system";
-import { CheckoutService, PayPalAdapter, StripeAdapter } from "../adapter-pattern/checkout-service";
+import { Folder, File } from "../composite-pattern/file-system";
+import {
+  CheckoutService,
+  PayPalAdapter,
+  StripeAdapter,
+} from "../adapter-pattern/checkout-service";
+import { EmailBuilder } from "../builder-pattern/email-builder";
 
 const router = Router();
 
@@ -73,42 +81,37 @@ router.get("/cor", (req: Request, res: Response) => {
   consoleLogger.log({ level: 2, text: "medium message" });
   consoleLogger.log({ level: 3, text: "critical message" });
   res.send("Check the Back end Logs !");
-
 });
 
-router.get("/proxy" , (req : Request , res : Response) =>{
+router.get("/proxy", (req: Request, res: Response) => {
   const user1 = {
-    name : 'user 1',
-    role : 1 
-  }
+    name: "user 1",
+    role: 1,
+  };
 
   const user2 = {
-    name : 'user 2' ,
-    role : 2 
-  }
+    name: "user 2",
+    role: 2,
+  };
   const report1 = new ReportProxy(user1);
   const report2 = new ReportProxy(user2);
 
-  console.log(report1.view())
-  console.log(report2.view())
+  console.log(report1.view());
+  console.log(report2.view());
   res.send("Check the Back end Logs !");
+});
 
-})
-
-
-router.get("/null-object" , ( req :Request , res : Response ) => {
-  new LoggingService(new ConsoleLoggerForNull()).placeOrder("A1");  // prints one line
+router.get("/null-object", (req: Request, res: Response) => {
+  new LoggingService(new ConsoleLoggerForNull()).placeOrder("A1"); // prints one line
   new LoggingService().placeOrder("A2"); // prints nothing, doesn't crash
   res.send("Check the Back end Logs !");
-} )
+});
 
-
-router.get("/state" , ( req :Request , res : Response ) => { 
+router.get("/state", (req: Request, res: Response) => {
   const order = new Order();
   order.pay();
   order.cancel();
   order.ship();
-
 
   const order2 = new Order();
   order2.cancel();
@@ -119,24 +122,23 @@ router.get("/state" , ( req :Request , res : Response ) => {
   order3.cancel();
 
   res.send("Check the Back end Logs !");
+});
 
-} )
-
-router.get("/composite" , ( req : Request , res : Response) => {
-  const root = new Folder('root') ;
-  root.add(new File('readme.txt' , 5));
-  const utils = new Folder('utils');
-  utils.add( new File('helper.ts' , 8));
-  const src = new Folder('src');
-  src.add(new File('app.ts' , 20));
+router.get("/composite", (req: Request, res: Response) => {
+  const root = new Folder("root");
+  root.add(new File("readme.txt", 5));
+  const utils = new Folder("utils");
+  utils.add(new File("helper.ts", 8));
+  const src = new Folder("src");
+  src.add(new File("app.ts", 20));
   src.add(utils);
   root.add(src);
-  root.add( new File('logo.png' , 50));
-  root.print("")
+  root.add(new File("logo.png", 50));
+  root.print("");
   res.send(" Check the back end Logs !");
-})
+});
 
-router.get("/adapter" , (req : Request , res : Response) => {
+router.get("/adapter", (req: Request, res: Response) => {
   const stripeAdapter = new StripeAdapter();
   const paypalAdapter = new PayPalAdapter();
   const checkoutService = new CheckoutService(stripeAdapter);
@@ -144,7 +146,20 @@ router.get("/adapter" , (req : Request , res : Response) => {
   checkoutService.setProcess(paypalAdapter);
   checkoutService.checkout(499.99);
   res.send(" Check the back end Logs !");
-})
+});
 
+router.get("/builder", (req: Request, res: Response) => {
+  const builder = new EmailBuilder();
+  builder
+    .addTo("dhee@gmail.com")
+    .addTo("dhee12@gmail.com")
+    .addCC("dhee3@gmail.com")
+    .setSubject("Congratulations ! You got the Offer from Amazon")
+    .setBody("View you Offer Data Here")
+    .markAsHighPriority();
+
+  const email = builder.build();
+  res.send(email.getEmail());
+});
 
 export default router;
