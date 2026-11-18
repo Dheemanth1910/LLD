@@ -22,6 +22,7 @@ import {
 import { ReportProxy } from "../proxy-pattern/report";
 import { ConsoleLoggerForNull, LoggingService } from "../null-object-pattern/logger";
 import { Order } from "../state-pattern/order";
+import { Folder , File } from "../composite-pattern/file-system";
 
 const router = Router();
 
@@ -119,4 +120,19 @@ router.get("/state" , ( req :Request , res : Response ) => {
   res.send("Check the Back end Logs !");
 
 } )
+
+router.get("/composite" , ( req : Request , res : Response) => {
+  const root = new Folder('root') ;
+  root.add(new File('readme.txt' , 5));
+  const utils = new Folder('utils');
+  utils.add( new File('helper.ts' , 8));
+  const src = new Folder('src');
+  src.add(new File('app.ts' , 20));
+  src.add(utils);
+  root.add(src);
+  root.add( new File('logo.png' , 50));
+  root.print("")
+  res.send(" Check the back end Logs !");
+})
+
 export default router;
