@@ -32,6 +32,7 @@ import {
   StripeAdapter,
 } from "../adapter-pattern/checkout-service";
 import { EmailBuilder } from "../builder-pattern/email-builder";
+import { OrderFacade, orderFacade } from "../facade-pattern/services";
 
 const router = Router();
 
@@ -161,5 +162,15 @@ router.get("/builder", (req: Request, res: Response) => {
   const email = builder.build();
   res.send(email.getEmail());
 });
+
+router.get("/facade" , (req : Request , res : Response) => {
+  const orderFacade = new OrderFacade();
+  const res1 = orderFacade.placeOrder('123' , '123' , 12 , 1000);
+  const res2 = orderFacade.placeOrder('123' , '123' , 4 , 11000);
+  const res3 = orderFacade.placeOrder('123' , '123' , 4 , 1000) ; 
+  res.send( { res1 , res2 , res3});
+
+})
+
 
 export default router;
