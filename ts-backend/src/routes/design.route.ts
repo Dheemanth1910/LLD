@@ -32,7 +32,8 @@ import {
   StripeAdapter,
 } from "../adapter-pattern/checkout-service";
 import { EmailBuilder } from "../builder-pattern/email-builder";
-import { OrderFacade, orderFacade } from "../facade-pattern/services";
+import { OrderFacade } from "../facade-pattern/services";
+import { CsvRenderer, InventoryReport } from "../bridge-pattern/reports";
 
 const router = Router();
 
@@ -163,14 +164,19 @@ router.get("/builder", (req: Request, res: Response) => {
   res.send(email.getEmail());
 });
 
-router.get("/facade" , (req : Request , res : Response) => {
+router.get("/facade", (req: Request, res: Response) => {
   const orderFacade = new OrderFacade();
-  const res1 = orderFacade.placeOrder('123' , '123' , 12 , 1000);
-  const res2 = orderFacade.placeOrder('123' , '123' , 4 , 11000);
-  const res3 = orderFacade.placeOrder('123' , '123' , 4 , 1000) ; 
-  res.send( { res1 , res2 , res3});
+  const res1 = orderFacade.placeOrder('123', '123', 12, 1000);
+  const res2 = orderFacade.placeOrder('123', '123', 4, 11000);
+  const res3 = orderFacade.placeOrder('123', '123', 4, 1000);
+  res.send({ res1, res2, res3 });
 
 })
 
+router.get("/bridge", (req: Request, res: Response) => {
+  const inventoryReport = new InventoryReport(new CsvRenderer());
+  inventoryReport.generate();
+  res.send("You can change the Report Type and Renderer Type to check the functionality");
+})
 
 export default router;
