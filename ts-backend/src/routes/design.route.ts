@@ -34,6 +34,7 @@ import {
 import { EmailBuilder } from "../builder-pattern/email-builder";
 import { OrderFacade } from "../facade-pattern/services";
 import { CsvRenderer, InventoryReport } from "../bridge-pattern/reports";
+import { Forest } from "../flyweight-pattern/flyweight-pattern";
 
 const router = Router();
 
@@ -179,4 +180,10 @@ router.get("/bridge", (req: Request, res: Response) => {
   res.send("You can change the Report Type and Renderer Type to check the functionality");
 })
 
+
+router.get("/flyweight" , (req : Request , res : Response ) => {
+  const forest = new Forest();
+  forest.createForest();
+  res.send("Check backend logs to see number of new Objects created");
+})
 export default router;
